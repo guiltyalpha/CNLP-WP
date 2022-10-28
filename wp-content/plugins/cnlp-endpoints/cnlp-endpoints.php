@@ -16,6 +16,11 @@ function create_rest_routes()
         'callback' => "get_my_acf__callback",
         'permission_callback' => false,
     ));
+    register_rest_route('users/v1', '/get_role', array(
+        'methods' => 'GET',
+        'callback' => "get_my_user_role__callback",
+        'permission_callback' => false,
+    ));
 }
 
 add_action('rest_api_init', 'create_rest_routes');
@@ -105,4 +110,14 @@ function get_my_acf__callback($request_example)
     } else {
         return $succeful_validate_posts;
     }
+}
+
+function get_my_user_role__callback($request_example)
+{
+    $param__role = $request_example->get_param('role');
+
+    /* Get all users (get_users or wp_query)*/
+    /* Get filter by role ПОсмотреть что выводит и лишнее убрать (if user_role = author) засунуть это все в переменную и сделать либо var_dump либо print_r*/
+    /* Как убрать филды в массиве array_clean() эту переменную по ключу всмысле его убрать*/
+    /* И вернуть новый массив с юзерами return как на 108*/
 }
