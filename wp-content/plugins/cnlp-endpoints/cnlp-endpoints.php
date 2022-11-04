@@ -58,6 +58,49 @@ function create_rest_routes()
 
 add_action('rest_api_init', 'create_rest_routes');
 
+function create_rest_fields()
+{
+    register_rest_field(
+        'post',
+        'author-img',
+        array(
+            'get_callback' => 'get_author_img_api',
+            'update_callback' => null,
+            'schema' => null,
+        )
+    );
+    register_rest_field(
+        'post',
+        'author-name',
+        array(
+            'get_callback' => 'get_author_name_api',
+            'update_callback' => null,
+            'schema' => null,
+        )
+    );
+}
+
+add_action('rest_api_init', 'create_rest_fields');
+
+function get_author_name_api()
+{
+    $author = '';
+    $author = get_the_author();
+    return $author;
+}
+
+function get_author_img_api($test)
+{
+    // $author_img = '';
+    $img = get_field('author_img', 'user_' . $test['author']);
+    $author_img = $img['sizes'];
+    // echo '<pre>';
+    // print_r($img);
+    // echo '</pre>';
+    // var_dump($test);
+    return $author_img;
+}
+
 function get_my_acf__callback($request_example)
 {
 
@@ -142,11 +185,6 @@ function get_my_user_role__callback($request_example)
     echo '<pre>';
     print_r($post_id == $users_author_id && $post_id == $param__role);
     echo '</pre>';
-    /* Get all users (get_users or wp_query)*/
-    /* Get filter by role ПОсмотреть что выводит и лишнее убрать (if user_role = author) засунуть это все в переменную и сделать либо var_dump либо print_r*/
-    /* Как убрать филды в массиве array_clean() эту переменную по ключу всмысле его убрать*/
-    /* Добавить кол-во постов от этого автора, засовываеться в массив автора. (ключ authors_posts а value кол-во постов) */
-    /* И вернуть новый массив с юзерами return как на 108*/
 }
 function myscope_get_posts_by_tag(WP_REST_Request $request)
 {
@@ -188,6 +226,7 @@ function myscope_get_all_authors(WP_REST_Request $request)
             $posts = get_posts($args);
             $results[$author_id] = get_user_meta($author_id);
             $results[$author_id]['count_of_author_posts'] = count($posts);
+            $results[$author_id]['author_posts'] = $posts;
             // echo '<pre>';
             // print_r($posts);
             // echo '</pre>';
@@ -203,6 +242,7 @@ function myscope_get_all_authors(WP_REST_Request $request)
             $posts = get_posts($args);
             $results[$param__authorID] = get_user_meta($param__authorID);
             $results[$param__authorID]['count_of_author_posts'] = count($posts);
+            $results[$param__authorID]['author_posts'] = $posts;
         } else {
             $results['error'] = 'No such author by this ID';
         }
