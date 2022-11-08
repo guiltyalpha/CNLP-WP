@@ -124,6 +124,7 @@ function get_my_acf__callback($request_example)
         $post_id = $post->ID;
         $featuredArticles = get_field("show_as_featured_articles", $post_id);
         $highlightedArticles = get_field("show_as_highlighted", $post_id);
+        // $random_posts = $get_posts;
         if (is_null($featuredArticles)) {
             $featuredArticles = false;
         };
@@ -254,3 +255,12 @@ function myscope_get_all_authors(WP_REST_Request $request)
 
     return $response;
 }
+
+
+/* http://cnlp-wp/wp-json/wp/v2/posts 
+
+    [
+        'related_posts' => $random_posts
+    ]
+
+*/
