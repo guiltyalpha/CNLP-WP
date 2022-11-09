@@ -24,5 +24,8 @@ function register_post_types()
         'show_admin_column' => true,
         'query_var' => true,
         'rewrite' => array('slug' => 'author'),
+        'show_in_graphql' => true,
+        'graphql_single_name' => 'documentTag',
+        'graphql_plural_name' => 'documentTags',
     ));
 }
