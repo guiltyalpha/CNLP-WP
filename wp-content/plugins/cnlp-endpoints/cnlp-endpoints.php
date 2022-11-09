@@ -6,7 +6,12 @@ Description: This is not just a plugin, it symbolizes the hope and enthusiasm of
 Version: 1.0
 */
 
+define('PLUGIN_DIR_PATH', plugin_dir_path(__FILE__));
 
+/**
+ * Create CPT - Authors
+ */
+require_once plugin_dir_path(__FILE__) . '/core/CPT/authors.php';
 
 function create_rest_routes()
 
@@ -61,7 +66,7 @@ add_action('rest_api_init', 'create_rest_routes');
 function create_rest_fields()
 {
     register_rest_field(
-        'post',
+        'authors',
         'author-img',
         array(
             'get_callback' => 'get_author_img_api',
@@ -78,6 +83,15 @@ function create_rest_fields()
             'schema' => null,
         )
     );
+    register_rest_field(
+        'post',
+        'suggested-articles',
+        array(
+            'get_callback' => 'get_suggested_posts_api',
+            'update_callback' => null,
+            'schema' => null,
+        )
+    );
 }
 
 add_action('rest_api_init', 'create_rest_fields');
@@ -89,17 +103,36 @@ function get_author_name_api()
     return $author;
 }
 
-function get_author_img_api($test)
+function get_suggested_posts_api()
 {
-    // $author_img = '';
-    $img = get_field('author_img', 'user_' . $test['author']);
-    $author_img = $img['sizes'];
-    // echo '<pre>';
-    // print_r($img);
-    // echo '</pre>';
-    // var_dump($test);
+    $args = array(
+        'numberposts' => 3,
+        'orderby' => 'rand',
+        'post__not_in'   => array(get_the_ID())
+    );
+    $posts_by_random = get_posts($args);
+    return $posts_by_random;
+}
+
+// function get_author_img_api($test)
+// {
+//     // $author_img = '';
+//     $img = get_field('author_img', 'user_' . $test['author']);
+//     $author_img = $img['sizes'];
+//     // echo '<pre>';
+//     // print_r($img);
+//     // echo '</pre>';
+//     // var_dump($test);
+//     return $author_img;
+// }
+
+function get_author_img_api($author_data)
+{
+    $term_image = get_field('author_img', 'term_' . $author_data['id']);
+    $author_img = $term_image['sizes'];
     return $author_img;
 }
+
 
 function get_my_acf__callback($request_example)
 {
@@ -116,15 +149,9 @@ function get_my_acf__callback($request_example)
     );
     $succeful_validate_posts = [];
     foreach ($get_posts as $post) {
-        // echo '<pre>';
-        // print_r($post);
-        // echo '</pre>';
-        // echo $post->ID;
-
         $post_id = $post->ID;
         $featuredArticles = get_field("show_as_featured_articles", $post_id);
         $highlightedArticles = get_field("show_as_highlighted", $post_id);
-        // $random_posts = $get_posts;
         if (is_null($featuredArticles)) {
             $featuredArticles = false;
         };
@@ -165,7 +192,6 @@ function get_my_user_role__callback($request_example)
             'numberposts' => -1,
 
         )
-
     );
     $validate_posts_by_authors = [];
     foreach ($get_posts as $post) {
@@ -228,15 +254,11 @@ function myscope_get_all_authors(WP_REST_Request $request)
             $results[$author_id] = get_user_meta($author_id);
             $results[$author_id]['count_of_author_posts'] = count($posts);
             $results[$author_id]['author_posts'] = $posts;
-            // echo '<pre>';
-            // print_r($posts);
-            // echo '</pre>';
         }
     } else {
         $author_obj = get_user_by('id', $param__authorID);
         $results = [];
         if ($author_obj) {
-            // Автор существует
             $args = array(
                 'author' => $param__authorID,
             );
@@ -248,19 +270,7 @@ function myscope_get_all_authors(WP_REST_Request $request)
             $results['error'] = 'No such author by this ID';
         }
     }
-
-
-    //return posts to api
     $response = new WP_REST_Response($results);
 
     return $response;
 }
-
-
-/* http://cnlp-wp/wp-json/wp/v2/posts 
-
-    [
-        'related_posts' => $random_posts
-    ]
-
-*/
