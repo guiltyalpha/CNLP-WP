@@ -59,6 +59,17 @@ function create_rest_routes()
 
         )
     ));
+    register_rest_route('likes/', '/update_post_likes', array(
+        'methods' => 'POST',
+        'callback' => "update_post_likes",
+        'permission_callback' => false,
+        'args' => array(
+            'slug' => array(
+                'required' => false
+            ),
+
+        )
+    ));
 }
 
 add_action('rest_api_init', 'create_rest_routes');
@@ -88,6 +99,15 @@ function create_rest_fields()
         'suggested-articles',
         array(
             'get_callback' => 'get_suggested_posts_api',
+            'update_callback' => null,
+            'schema' => null,
+        )
+    );
+    register_rest_field(
+        'post',
+        'likes',
+        array(
+            'get_callback' => 'get_posts_like',
             'update_callback' => null,
             'schema' => null,
         )
@@ -125,6 +145,12 @@ function get_suggested_posts_api()
 //     // var_dump($test);
 //     return $author_img;
 // }
+
+function get_posts_like($request)
+{
+    $likes = get_post_meta($request['id'], 'like', true) ?? '0';
+    return $likes;
+}
 
 function get_author_img_api($author_data)
 {
@@ -273,4 +299,35 @@ function myscope_get_all_authors(WP_REST_Request $request)
     $response = new WP_REST_Response($results);
 
     return $response;
+}
+
+
+
+function update_post_likes($request_example)
+{
+    // update_post_meta();
+    // get_post_meta();
+    $param__post_id = $request_example->get_param('postID');
+    $param__type = $request_example->get_param('type');
+    if ($param__post_id && $param__type) {
+        if (!is_null(get_post($param__post_id))) {
+            if ($param__type == 'like') {
+                // Кол-во лайков поста
+                $count_likes = get_post_meta($param__post_id, 'like', true) ?? '0';
+                $count_likes++;
+                update_post_meta($param__post_id, 'like', $count_likes);
+            } else if ($param__type == 'dislike') {
+                $count_likes = get_post_meta($param__post_id, 'like', true) ?? '0';
+                $count_likes--;
+                update_post_meta($param__post_id, 'like', $count_likes);
+            } else {
+                return ['Error' => 'Wrong parameter type'];
+            }
+            return ['Success' => 'Successfully updated'];
+        } else {
+            return ['Error' => 'No such post by post ID'];
+        }
+    } else {
+        return ['Error' => 'No found request parameters'];
+    }
 }
