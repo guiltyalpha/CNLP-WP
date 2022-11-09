@@ -25,7 +25,7 @@ function register_post_types()
         'query_var' => true,
         'rewrite' => array('slug' => 'author'),
         'show_in_graphql' => true,
-        'graphql_single_name' => 'documentTag',
-        'graphql_plural_name' => 'documentTags',
+        'graphql_single_name' => 'customAuthor',
+        'graphql_plural_name' => 'customAuthors',
     ));
 }
