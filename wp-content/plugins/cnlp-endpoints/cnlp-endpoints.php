@@ -148,7 +148,7 @@ function get_suggested_posts_api()
 
 function get_posts_like($request)
 {
-    $likes = get_post_meta($request['id'], 'like', true) ?? '0';
+    $likes = get_post_meta($request['id'], 'like', true) !== '' ? get_post_meta($request['id'], 'like', true) : '0';
     return $likes;
 }
 
