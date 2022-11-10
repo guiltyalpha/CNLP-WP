@@ -26,7 +26,7 @@ function create_rest_routes()
         'callback' => "get_my_user_role__callback",
         'permission_callback' => false,
     ));
-    register_rest_route('tags/v1/', 'get-by-tag/(?P<slug>[a-z0-9]+(?:-[a-z0-9]+)*)', array(
+    register_rest_route('tags/v1', 'get-by-tag/(?P<slug>[a-z0-9]+(?:-[a-z0-9]+)*)', array(
         'methods' => 'GET',
         'callback' => 'myscope_get_posts_by_tag',
         'permission_callback' => false,
@@ -59,7 +59,7 @@ function create_rest_routes()
 
         )
     ));
-    register_rest_route('likes/', '/update_post_likes', array(
+    register_rest_route('likes', '/update_post_likes', array(
         'methods' => 'POST',
         'callback' => "update_post_likes",
         'permission_callback' => false,
@@ -162,6 +162,7 @@ add_action('graphql_register_types', function () {
         }
     ]);
 });
+
 
 function get_author_img_api($author_data)
 {
@@ -324,11 +325,12 @@ function update_post_likes($request_example)
         if (!is_null(get_post($param__post_id))) {
             if ($param__type == 'like') {
                 // Кол-во лайков поста
-                $count_likes = get_post_meta($param__post_id, 'like', true) ?? '0';
+
+                $count_likes = get_post_meta($param__post_id, 'like', true) !== '' ? get_post_meta($param__post_id, 'like', true) : '0';
                 $count_likes++;
                 update_post_meta($param__post_id, 'like', $count_likes);
             } else if ($param__type == 'dislike') {
-                $count_likes = get_post_meta($param__post_id, 'like', true) ?? '0';
+                $count_likes = get_post_meta($param__post_id, 'like', true) !== '' ? get_post_meta($param__post_id, 'like', true) : '0';
                 $count_likes--;
                 update_post_meta($param__post_id, 'like', $count_likes);
             } else {
@@ -342,3 +344,15 @@ function update_post_likes($request_example)
         return ['Error' => 'No found request parameters'];
     }
 }
+
+function add_meta_like__onCreatePost($post_id, $post, $update)
+{
+
+    if (wp_is_post_revision($post_id)) {
+        return;
+    }
+    if ((get_post_meta($post_id, 'like', true) == '')) {
+        add_post_meta($post_id, 'like', 0);
+    }
+}
+add_action('wp_insert_post', 'add_meta_like__onCreatePost', 10, 3);
