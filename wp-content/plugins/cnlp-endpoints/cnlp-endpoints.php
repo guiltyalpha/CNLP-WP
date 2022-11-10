@@ -152,6 +152,17 @@ function get_posts_like($request)
     return $likes;
 }
 
+add_action('graphql_register_types', function () {
+    register_graphql_field('Post', 'likes', [
+        'type' => 'String',
+        'description' => __('The likes of the post', 'wp-graphql'),
+        'resolve' => function ($post) {
+            $likes = get_post_meta($post['id'], 'like', true) !== '' ? get_post_meta($post['id'], 'like', true) : '0';
+            return $likes;
+        }
+    ]);
+});
+
 function get_author_img_api($author_data)
 {
     $term_image = get_field('author_img', 'term_' . $author_data['id']);
