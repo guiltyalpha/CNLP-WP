@@ -157,7 +157,7 @@ add_action('graphql_register_types', function () {
         'type' => 'String',
         'description' => __('The likes of the post', 'wp-graphql'),
         'resolve' => function ($post) {
-            $likes = get_post_meta($post['id'], 'like', true) !== '' ? get_post_meta($post['id'], 'like', true) : '0';
+            $likes = get_post_meta($post->ID, 'like', true) !== '' ? get_post_meta($post->ID, 'like', true) : '0';
             return $likes;
         }
     ]);
